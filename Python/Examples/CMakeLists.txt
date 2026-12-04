@@ -300,6 +300,12 @@ add_examples_binding_if(
     PLUGIN_IMPORT FALSE
 )
 add_examples_binding_if(
+    NAME Traccc
+    LINK_LIBRARIES Acts::ExamplesTraccc
+    FLAG ACTS_BUILD_PLUGIN_TRACCC
+    PLUGIN_IMPORT FALSE
+)
+add_examples_binding_if(
     NAME TruthJet
     LINK_LIBRARIES Acts::ExamplesJets
     FLAG ACTS_BUILD_EXAMPLES_FASTJET

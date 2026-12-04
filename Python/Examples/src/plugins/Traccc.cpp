@@ -23,6 +23,7 @@
 #include "ActsExamples/Traccc/TracccEventData.hpp"
 #include "ActsExamples/Traccc/TracccMagneticField.hpp"
 #include "ActsExamples/Traccc/TracccTrackToActsAlg.hpp"
+#include "ActsExamples/Traccc/TracccTruthFitAlgorithm.hpp"
 #include "ActsPlugins/Covfie/FieldConversion.hpp"
 #include "ActsPlugins/Detray/DetrayGeometryConverter.hpp"
 #include "ActsPlugins/Detray/DetraySurfaceIdMap.hpp"
@@ -332,6 +333,11 @@ void addAlgorithms(py::module_& m) {
   ACTS_PYTHON_DECLARE_ALGORITHM(TracccTrackToActsAlg, m, "TracccTrackToActsAlg",
                                 detector, inputTracks, inputMeasurements,
                                 outputTracks);
+
+  ACTS_PYTHON_DECLARE_ALGORITHM(
+      TracccTruthFitAlgorithm, m, "TracccTruthFitAlgorithm", inputParticles,
+      inputParticleMeasurementsMap, inputMeasurements, inputSimHits,
+      inputMeasurementSimHitsMap);
 }
 
 }  // namespace

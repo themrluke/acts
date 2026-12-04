@@ -13,6 +13,7 @@ acts_add_library(
     src/TracccDeviceTrackParamEstimationAlg.cpp
     src/TracccDeviceTrackFindingAlg.cpp
     src/TracccTrackToActsAlg.cpp
+    src/TracccTruthFitAlgorithm.cpp
 )
 
 target_include_directories(

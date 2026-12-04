@@ -71,6 +71,11 @@ parser.add_argument(
     action="store_true",
 )
 parser.add_argument(
+    "--traccc-truth-fit",
+    help="Fit truth tracks with traccc on the GPU (Gen3 only)",
+    action="store_true",
+)
+parser.add_argument(
     "--ttbar",
     help="Use Pythia8 (ttbar, pile-up 200) instead of particle gun",
     action="store_true",
@@ -393,6 +398,20 @@ addDigiParticleSelection(
         removeNeutral=True,
     ),
 )
+
+if args.traccc_truth_fit:
+    import acts.examples.traccc
+
+    s.addAlgorithm(
+        acts.examples.traccc.TracccTruthFitAlgorithm(
+            level=acts.logging.INFO,
+            inputParticles="particles_selected",
+            inputParticleMeasurementsMap="particle_measurements_map",
+            inputMeasurements="measurements",
+            inputSimHits="simhits",
+            inputMeasurementSimHitsMap="measurement_simhits_map",
+        )
+    )
 
 if args.reco:
     addSeeding(

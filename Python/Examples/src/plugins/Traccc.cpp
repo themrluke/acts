@@ -304,7 +304,7 @@ void addAlgorithms(py::module_& m) {
   ACTS_PYTHON_DECLARE_ALGORITHM(
       TracccTruthFitAlgorithm, m, "TracccTruthFitAlgorithm", inputParticles,
       inputParticleMeasurementsMap, inputMeasurements, inputSimHits,
-      inputMeasurementSimHitsMap);
+      inputMeasurementSimHitsMap, trackingGeometry, detrayDetector);
 }
 
 }  // namespace

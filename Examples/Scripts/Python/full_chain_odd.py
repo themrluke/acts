@@ -400,7 +400,25 @@ addDigiParticleSelection(
 )
 
 if args.traccc_truth_fit:
+    import acts.vecmem, acts.detray
     import acts.examples.traccc
+
+    # convert the ACTS geometry (w/ material) to a detray detector
+    detrayMemory = acts.vecmem.HostMemoryResource()
+    payloadConfig = acts.detray.DetrayPayloadConverter.Config()
+    payloadConfig.beampipeVolume = trackingGeometry.findVolumeByName("BeamPipe")
+    converterConfig = acts.detray.DetrayGeometryConverter.Config()
+    converterConfig.payloadConverter = acts.detray.DetrayPayloadConverter(
+        payloadConfig, acts.logging.WARNING
+    )
+    converter = acts.detray.DetrayGeometryConverter(
+        converterConfig, acts.logging.WARNING
+    )
+    detrayDetector = converter.convert(
+        detrayMemory,
+        acts.GeometryContext.dangerouslyDefaultConstruct(),
+        trackingGeometry,
+    ).detector
 
     s.addAlgorithm(
         acts.examples.traccc.TracccTruthFitAlgorithm(
@@ -410,6 +428,8 @@ if args.traccc_truth_fit:
             inputMeasurements="measurements",
             inputSimHits="simhits",
             inputMeasurementSimHitsMap="measurement_simhits_map",
+            trackingGeometry=trackingGeometry,
+            detrayDetector=detrayDetector,
         )
     )
 
@@ -649,3 +669,6 @@ if args.output_parquet:
     )
 
 s.run()
+
+if args.traccc_truth_fit:
+    del s, detrayDetector

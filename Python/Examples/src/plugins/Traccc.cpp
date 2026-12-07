@@ -22,8 +22,8 @@ using namespace ActsExamples;
 using namespace ActsPython;
 
 PYBIND11_MODULE(ActsExamplesPythonBindingsTraccc, m) {
-  ACTS_PYTHON_DECLARE_ALGORITHM(TracccTruthFitAlgorithm, m,
-                                "TracccTruthFitAlgorithm", inputParticles,
-                                inputParticleMeasurementsMap, inputMeasurements,
-                                inputSimHits, inputMeasurementSimHitsMap);
+  ACTS_PYTHON_DECLARE_ALGORITHM(
+      TracccTruthFitAlgorithm, m, "TracccTruthFitAlgorithm", inputParticles,
+      inputParticleMeasurementsMap, inputMeasurements, inputSimHits,
+      inputMeasurementSimHitsMap, trackingGeometry, detrayDetector);
 }

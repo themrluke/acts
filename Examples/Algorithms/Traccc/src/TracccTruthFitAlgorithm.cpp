@@ -8,6 +8,7 @@
 
 #include "ActsExamples/Traccc/TracccTruthFitAlgorithm.hpp"
 
+#include <cstddef>
 #include <stdexcept>
 #include <utility>
 
@@ -37,6 +38,16 @@ TracccTruthFitAlgorithm::TracccTruthFitAlgorithm(
   m_inputMeasurements.initialize(m_cfg.inputMeasurements);
   m_inputSimHits.initialize(m_cfg.inputSimHits);
   m_inputMeasurementSimHitsMap.initialize(m_cfg.inputMeasurementSimHitsMap);
+
+  if (m_cfg.trackingGeometry == nullptr) {
+    throw std::invalid_argument("Missing tracking geometry");
+  }
+  if (m_cfg.detrayDetector == nullptr) {
+    throw std::invalid_argument("Missing detray detector");
+  }
+
+  m_surfaceIds = ActsPlugins::DetraySurfaceIdMap(*m_cfg.detrayDetector,
+                                                 *m_cfg.trackingGeometry);
 }
 
 ProcessCode TracccTruthFitAlgorithm::execute(
@@ -53,6 +64,20 @@ ProcessCode TracccTruthFitAlgorithm::execute(
                << " sim hits, " << particleMeasurementsMap.size()
                << " particle-measurement links, "
                << measurementSimHitsMap.size() << " measurement-simhit links");
+
+  std::size_t nFound = 0;
+  for (const auto& measurement : measurements) {
+    if (m_surfaceIds.toDetray(measurement.geometryId()).has_value()) {
+      ++nFound;
+    } else {
+      ACTS_WARNING("No detray surface for ACTS surface "
+                   << measurement.geometryId());
+    }
+  }
+  ACTS_INFO("Event " << ctx.eventNumber << ": " << nFound << " of "
+                     << measurements.size()
+                     << " measurements are on a detray surface ("
+                     << m_surfaceIds.size() << " sensors mapped)");
 
   return ProcessCode::SUCCESS;
 }

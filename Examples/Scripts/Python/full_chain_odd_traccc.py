@@ -393,6 +393,11 @@ def main():
         type=Path,
     )
     parser.add_argument(
+        "--truth-fit",
+        help="Also build truth tracks and fit them with traccc",
+        action="store_true",
+    )
+    parser.add_argument(
         "--output-root",
         help="Switch root output on/off",
         default=False,
@@ -561,6 +566,19 @@ def main():
         gbtsLayerMap=oddGbtsLayerMap if args.use_gbts else None,
         gbtsConnectionTable=oddGbtsConnectionTable if args.use_gbts else None,
     )
+
+    if args.truth_fit:
+        s.addAlgorithm(
+            traccc.TracccTruthFitAlgorithm(
+                level=logLevel,
+                inputParticles="particles_selected",
+                inputParticleMeasurementsMap="particle_measurements_map",
+                inputMeasurements="measurements",
+                inputSimHits="simhits",
+                inputMeasurementSimHitsMap="measurement_simhits_map",
+                inputTracccMeasurements="traccc_host_measurements",
+            )
+        )
 
     # ── Truth matching and performance ──────────────────────────────────────
     s.addAlgorithm(

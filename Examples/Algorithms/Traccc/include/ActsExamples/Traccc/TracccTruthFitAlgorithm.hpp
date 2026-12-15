@@ -8,7 +8,6 @@
 
 #pragma once
 
-#include "Acts/Geometry/TrackingGeometry.hpp"
 #include "Acts/Utilities/Logger.hpp"
 #include "ActsExamples/EventData/Measurement.hpp"
 #include "ActsExamples/EventData/SimHit.hpp"
@@ -17,23 +16,16 @@
 #include "ActsExamples/Framework/DataHandle.hpp"
 #include "ActsExamples/Framework/IAlgorithm.hpp"
 #include "ActsExamples/Framework/ProcessCode.hpp"
-#include "ActsPlugins/Detray/DetraySurfaceIdMap.hpp"
+#include "ActsExamples/Traccc/TracccEventData.hpp"
 
 #include <memory>
 #include <string>
-
-#include <detray/core/detector.hpp>
-#include <detray/detectors/odd_metadata.hpp>
 
 namespace ActsExamples {
 
 /// Build traccc track candidates from ACTS truth and fit them with traccc
 class TracccTruthFitAlgorithm final : public IAlgorithm {
  public:
-  /// The detray detector type for the ODD
-  using DetrayDetector =
-      detray::host::detector<detray::odd_metadata<detray::array<float>>>;
-
   struct Config {
     /// Truth particles to fit (after particle selection)
     std::string inputParticles;
@@ -45,10 +37,8 @@ class TracccTruthFitAlgorithm final : public IAlgorithm {
     std::string inputSimHits;
     /// Which simulated hit each measurement came from
     std::string inputMeasurementSimHitsMap;
-    /// The ACTS tracking geometry
-    std::shared_ptr<const Acts::TrackingGeometry> trackingGeometry;
-    /// The same geometry, converted to detray
-    std::shared_ptr<const DetrayDetector> detrayDetector;
+    /// The same measurements, converted to traccc by ActsMeasToTracccAlg
+    std::string inputTracccMeasurements;
   };
 
   explicit TracccTruthFitAlgorithm(
@@ -62,9 +52,6 @@ class TracccTruthFitAlgorithm final : public IAlgorithm {
  private:
   Config m_cfg;
 
-  /// ACTS sensor id <-> detray sensor id, built in the constructor
-  ActsPlugins::DetraySurfaceIdMap m_surfaceIds;
-
   ReadDataHandle<SimParticleContainer> m_inputParticles{this, "InputParticles"};
   ReadDataHandle<ParticleMeasurementsMap> m_inputParticleMeasurementsMap{
       this, "InputParticleMeasurementsMap"};
@@ -74,6 +61,9 @@ class TracccTruthFitAlgorithm final : public IAlgorithm {
   ReadDataHandle<SimHitContainer> m_inputSimHits{this, "InputSimHits"};
   ReadDataHandle<MeasurementSimHitsMap> m_inputMeasurementSimHitsMap{
       this, "InputMeasurementSimHitsMap"};
+
+  ReadDataHandle<TracccHostMeasurements> m_inputTracccMeasurements{
+      this, "InputTracccMeasurements"};
 };
 
 }  // namespace ActsExamples

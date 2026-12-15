@@ -71,11 +71,6 @@ parser.add_argument(
     action="store_true",
 )
 parser.add_argument(
-    "--traccc-truth-fit",
-    help="Fit truth tracks with traccc on the GPU (Gen3 only)",
-    action="store_true",
-)
-parser.add_argument(
     "--ttbar",
     help="Use Pythia8 (ttbar, pile-up 200) instead of particle gun",
     action="store_true",
@@ -399,40 +394,6 @@ addDigiParticleSelection(
     ),
 )
 
-if args.traccc_truth_fit:
-    import acts.vecmem, acts.detray
-    import acts.examples.traccc
-
-    # convert the ACTS geometry (w/ material) to a detray detector
-    detrayMemory = acts.vecmem.HostMemoryResource()
-    payloadConfig = acts.detray.DetrayPayloadConverter.Config()
-    payloadConfig.beampipeVolume = trackingGeometry.findVolumeByName("BeamPipe")
-    converterConfig = acts.detray.DetrayGeometryConverter.Config()
-    converterConfig.payloadConverter = acts.detray.DetrayPayloadConverter(
-        payloadConfig, acts.logging.WARNING
-    )
-    converter = acts.detray.DetrayGeometryConverter(
-        converterConfig, acts.logging.WARNING
-    )
-    detrayDetector = converter.convert(
-        detrayMemory,
-        acts.GeometryContext.dangerouslyDefaultConstruct(),
-        trackingGeometry,
-    ).detector
-
-    s.addAlgorithm(
-        acts.examples.traccc.TracccTruthFitAlgorithm(
-            level=acts.logging.INFO,
-            inputParticles="particles_selected",
-            inputParticleMeasurementsMap="particle_measurements_map",
-            inputMeasurements="measurements",
-            inputSimHits="simhits",
-            inputMeasurementSimHitsMap="measurement_simhits_map",
-            trackingGeometry=trackingGeometry,
-            detrayDetector=detrayDetector,
-        )
-    )
-
 if args.reco:
     addSeeding(
         s,
@@ -664,6 +625,3 @@ if args.output_parquet:
     )
 
 s.run()
-
-if args.traccc_truth_fit:
-    del s, detrayDetector

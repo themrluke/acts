@@ -32,22 +32,16 @@ TracccTruthFitAlgorithm::TracccTruthFitAlgorithm(
   if (m_cfg.inputMeasurementSimHitsMap.empty()) {
     throw std::invalid_argument("Missing input measurement-simhits map");
   }
+  if (m_cfg.inputTracccMeasurements.empty()) {
+    throw std::invalid_argument("Missing input traccc measurements");
+  }
 
   m_inputParticles.initialize(m_cfg.inputParticles);
   m_inputParticleMeasurementsMap.initialize(m_cfg.inputParticleMeasurementsMap);
   m_inputMeasurements.initialize(m_cfg.inputMeasurements);
   m_inputSimHits.initialize(m_cfg.inputSimHits);
   m_inputMeasurementSimHitsMap.initialize(m_cfg.inputMeasurementSimHitsMap);
-
-  if (m_cfg.trackingGeometry == nullptr) {
-    throw std::invalid_argument("Missing tracking geometry");
-  }
-  if (m_cfg.detrayDetector == nullptr) {
-    throw std::invalid_argument("Missing detray detector");
-  }
-
-  m_surfaceIds = ActsPlugins::DetraySurfaceIdMap(*m_cfg.detrayDetector,
-                                                 *m_cfg.trackingGeometry);
+  m_inputTracccMeasurements.initialize(m_cfg.inputTracccMeasurements);
 }
 
 ProcessCode TracccTruthFitAlgorithm::execute(
@@ -57,6 +51,7 @@ ProcessCode TracccTruthFitAlgorithm::execute(
   const auto& measurements = m_inputMeasurements(ctx);
   const auto& simHits = m_inputSimHits(ctx);
   const auto& measurementSimHitsMap = m_inputMeasurementSimHitsMap(ctx);
+  const auto& tracccMeasurements = m_inputTracccMeasurements(ctx);
 
   ACTS_INFO(
       "Event " << ctx.eventNumber << ": " << particles.size() << " particles, "
@@ -65,19 +60,21 @@ ProcessCode TracccTruthFitAlgorithm::execute(
                << " particle-measurement links, "
                << measurementSimHitsMap.size() << " measurement-simhit links");
 
-  std::size_t nFound = 0;
-  for (const auto& measurement : measurements) {
-    if (m_surfaceIds.toDetray(measurement.geometryId()).has_value()) {
-      ++nFound;
-    } else {
-      ACTS_WARNING("No detray surface for ACTS surface "
-                   << measurement.geometryId());
+  std::size_t n2D = 0;
+  std::size_t nBadLink = 0;
+  for (std::size_t i = 0; i < tracccMeasurements.size(); ++i) {
+    const auto tracccMeasurement = tracccMeasurements.at(i);
+    if (tracccMeasurement.dimensions() == 2u) {
+      ++n2D;
+    }
+    if (tracccMeasurement.identifier() >= measurements.size()) {
+      ++nBadLink;
     }
   }
-  ACTS_INFO("Event " << ctx.eventNumber << ": " << nFound << " of "
-                     << measurements.size()
-                     << " measurements are on a detray surface ("
-                     << m_surfaceIds.size() << " sensors mapped)");
+  ACTS_INFO("Event " << ctx.eventNumber << ": " << tracccMeasurements.size()
+                     << " of " << measurements.size()
+                     << " measurements converted to traccc. " << n2D
+                     << "x 2D and " << nBadLink << " with a bad link to ACTS");
 
   return ProcessCode::SUCCESS;
 }

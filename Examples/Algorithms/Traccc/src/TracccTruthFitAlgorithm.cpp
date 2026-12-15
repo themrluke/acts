@@ -8,9 +8,15 @@
 
 #include "ActsExamples/Traccc/TracccTruthFitAlgorithm.hpp"
 
+#include "Acts/Definitions/Units.hpp"
+#include "ActsExamples/EventData/Index.hpp"
+#include "ActsExamples/Utilities/Range.hpp"
+
+#include <algorithm>
 #include <cstddef>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 namespace ActsExamples {
 
@@ -75,6 +81,39 @@ ProcessCode TracccTruthFitAlgorithm::execute(
                      << " of " << measurements.size()
                      << " measurements converted to traccc. " << n2D
                      << "x 2D and " << nBadLink << " with a bad link to ACTS");
+
+  for (const auto& particle : particles) {
+    // (hit time, ACTS index) of each of this particle's measurements
+    std::vector<std::pair<double, Index>> timedMeasurements;
+    const auto links =
+        makeRange(particleMeasurementsMap.equal_range(particle.particleId()));
+    for (const auto& [barcode, measurementIndex] : links) {
+      const auto simHitLink = measurementSimHitsMap.find(measurementIndex);
+      if (simHitLink == measurementSimHitsMap.end()) {
+        ACTS_WARNING("No sim hit for measurement " << measurementIndex);
+        continue;
+      }
+      const auto& simHit = *simHits.nth(simHitLink->second);
+      timedMeasurements.emplace_back(simHit.time(), measurementIndex);
+    }
+
+    if (timedMeasurements.empty()) {
+      ACTS_WARNING("No timed measurements for particle "
+                   << particle.particleId());
+      continue;
+    }
+
+    const bool needsSorting = !std::ranges::is_sorted(timedMeasurements);
+    std::ranges::sort(timedMeasurements);
+    ACTS_INFO(
+        "Event " << ctx.eventNumber << ": particle " << particle.particleId()
+                 << " has " << timedMeasurements.size()
+                 << " measurements, from "
+                 << timedMeasurements.front().first / Acts::UnitConstants::ns
+                 << " ns to "
+                 << timedMeasurements.back().first / Acts::UnitConstants::ns
+                 << " ns, needed sorting: " << (needsSorting ? "yes" : "no"));
+  }
 
   return ProcessCode::SUCCESS;
 }

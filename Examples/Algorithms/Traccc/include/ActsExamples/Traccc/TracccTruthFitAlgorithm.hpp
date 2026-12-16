@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "Acts/Definitions/Units.hpp"
+#include "Acts/Geometry/TrackingGeometry.hpp"
 #include "Acts/Utilities/Logger.hpp"
 #include "ActsExamples/EventData/Measurement.hpp"
 #include "ActsExamples/EventData/SimHit.hpp"
@@ -18,8 +20,11 @@
 #include "ActsExamples/Framework/ProcessCode.hpp"
 #include "ActsExamples/Traccc/TracccEventData.hpp"
 
+#include <array>
 #include <memory>
 #include <string>
+
+#include <vecmem/memory/host_memory_resource.hpp>
 
 namespace ActsExamples {
 
@@ -39,6 +44,21 @@ class TracccTruthFitAlgorithm final : public IAlgorithm {
     std::string inputMeasurementSimHitsMap;
     /// The same measurements, converted to traccc by ActsMeasToTracccAlg
     std::string inputTracccMeasurements;
+    /// The ACTS tracking geometry, to find the surface each track starts on
+    std::shared_ptr<const Acts::TrackingGeometry> trackingGeometry;
+    /// Starting uncertainties (loc0, loc1, phi, theta, q/p, time)
+    std::array<double, 6> initialSigmas = {
+        1 * Acts::UnitConstants::mm,     1 * Acts::UnitConstants::mm,
+        1 * Acts::UnitConstants::degree, 1 * Acts::UnitConstants::degree,
+        0 / Acts::UnitConstants::GeV,    1 * Acts::UnitConstants::ns};
+    /// Starting uncertainty on q/pt, added to the one on q/p
+    double initialSigmaQoverPt = 0.1 / Acts::UnitConstants::GeV;
+    /// Relative starting uncertainty on pt, added to the one on q/p
+    double initialSigmaPtRel = 0.1;
+    /// Factors to multiply the starting variances with
+    std::array<double, 6> initialVarInflation = {1, 1, 1, 1, 1, 1};
+    /// The traccc tracks built from truth, one per particle, ready to be fitted
+    std::string outputTracks;
   };
 
   explicit TracccTruthFitAlgorithm(
@@ -52,6 +72,9 @@ class TracccTruthFitAlgorithm final : public IAlgorithm {
  private:
   Config m_cfg;
 
+  /// Where the memory for the output tracks comes from
+  mutable vecmem::host_memory_resource m_memory;
+
   ReadDataHandle<SimParticleContainer> m_inputParticles{this, "InputParticles"};
   ReadDataHandle<ParticleMeasurementsMap> m_inputParticleMeasurementsMap{
       this, "InputParticleMeasurementsMap"};
@@ -64,6 +87,8 @@ class TracccTruthFitAlgorithm final : public IAlgorithm {
 
   ReadDataHandle<TracccHostMeasurements> m_inputTracccMeasurements{
       this, "InputTracccMeasurements"};
+
+  WriteDataHandle<TracccHostTracks> m_outputTracks{this, "OutputTracks"};
 };
 
 }  // namespace ActsExamples

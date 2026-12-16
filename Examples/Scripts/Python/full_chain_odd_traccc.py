@@ -576,7 +576,11 @@ def main():
                 inputMeasurements="measurements",
                 inputSimHits="simhits",
                 inputMeasurementSimHitsMap="measurement_simhits_map",
-                inputTracccMeasurements="traccc_host_measurements",
+                inputTracccMeasurements="traccc_host_measurements_sorted",
+                trackingGeometry=trackingGeometry,
+                # traccc multiplies the starting variances by 1000 itself
+                initialVarInflation=[1e-3] * 6,
+                outputTracks="traccc_truth_tracks",
             )
         )
 
